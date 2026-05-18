@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TheChos D&D",
+  title: "The Adventure Table",
   description: "A local kid-safe AI Dungeon Master.",
 };
 

@@ -7,51 +7,104 @@ describe("Home", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows starter scenario flavor on the home page", () => {
+  it("starts on a focused adventure chooser landing page", () => {
     render(<Home />);
 
     expect(
       screen.getByAltText(/young adventurers gathered around a glowing map/i),
     ).toBeInTheDocument();
-    expect(screen.getByText("Moonberry Lantern")).toBeInTheDocument();
-    expect(screen.getByText("Blocky Crystal Caves")).toBeInTheDocument();
-    expect(screen.getByText("Portal Plaza Panic")).toBeInTheDocument();
-    expect(screen.getByText("Dragonfire Grand Prix")).toBeInTheDocument();
-    expect(screen.getByText("Wandwood Academy")).toBeInTheDocument();
-    expect(screen.getByText("The Upside Under Mystery")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "The Adventure Table" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /choose an adventure/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start runeveil sorcery mystery/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start suntrail explorer isles/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start moonshiver manor/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start starlit comet harbor/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start clockwork clue club/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start ashgate zombie district/i })).toBeInTheDocument();
+    expect(screen.queryByText(/lanternlight shadow hollow/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/afterglow garden rangers/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/afterglow zombie gardens/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/moonberry lantern/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/blocky crystal caves/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/portal plaza panic/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/dragonfire grand prix/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/wandwood academy/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/glowbelow garden mystery/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/the upside under mystery/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Safe")).not.toBeInTheDocument();
+    expect(screen.queryByText("Silly")).not.toBeInTheDocument();
+    expect(screen.queryByText("Heroic")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/next action/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /adventure log/i })).not.toBeInTheDocument();
     expect(
-      screen.getByAltText(/glowing moonberry lantern in a cozy forest/i),
+      screen.getByAltText(/mystery and sorcery rune archive/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByAltText(/sparkling blocky crystal cave adventure/i),
+      screen.getByAltText(/sunny explorer islands adventure/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByAltText(/bright portal plaza obstacle adventure/i),
+      screen.getByAltText(/kid-safe moonshiver manor horror fantasy/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByAltText(/magical dragonfire grand prix raceway/i),
+      screen.getByAltText(/space fantasy comet harbor/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByAltText(/enchanted wandwood academy mystery/i),
+      screen.getByAltText(/clockwork detective clue club/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByAltText(/gentle upside under neighborhood mystery/i),
+      screen.getByAltText(/dark post-apocalyptic zombie garden district/i),
     ).toBeInTheDocument();
   });
 
-  it("uses a selected scenario as the next action starter", () => {
+  it("opens a selected scenario play view and hides the other scenario cards", () => {
     render(<Home />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: /start moonberry lantern/i }),
+      screen.getByRole("button", { name: /start moonshiver manor/i }),
     );
 
+    expect(screen.getByRole("heading", { name: /moonshiver manor/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /change adventure/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /start runeveil sorcery mystery/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /start suntrail explorer isles/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /adventure log/i })).toBeInTheDocument();
+    expect(screen.getByText(/spooky, not gory/i)).toBeInTheDocument();
+    expect(screen.getByText(/knock on the moon-shaped door/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/next action/i)).toHaveValue(
-      "Start Moonberry Lantern. My hero follows the warm glow of a moonberry lantern into the cozy woods.",
+      "Start Moonshiver Manor. My hero lights a brave lantern and steps onto the creaky porch.",
     );
   });
 
-  it("lets a kid submit actions from a composer below the adventure log", async () => {
+  it("shows distinct intro copy for another selected scenario", () => {
+    render(<Home />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /start ashgate zombie district/i }),
+    );
+
+    expect(screen.getByRole("heading", { name: /ashgate zombie district/i })).toBeInTheDocument();
+    expect(screen.getByText(/shambling zombies tap at the greenhouse gates/i)).toBeInTheDocument();
+    expect(screen.getByText(/decode the warning lights/i)).toBeInTheDocument();
+    expect(screen.queryByText(/spooky, not gory/i)).not.toBeInTheDocument();
+  });
+
+  it("uses strongly card-specific intro details for Runeveil Sorcery Mystery", () => {
+    render(<Home />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /start runeveil sorcery mystery/i }),
+    );
+
+    expect(screen.getByText(/rune-locked music box/i)).toBeInTheDocument();
+    expect(screen.getByText(/trace the silver rune/i)).toBeInTheDocument();
+  });
+
+  it("lets a kid keep playing from the selected scenario composer", async () => {
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(window.HTMLElement.prototype, "scrollIntoView", {
+      configurable: true,
+      value: scrollIntoView,
+    });
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
@@ -61,6 +114,9 @@ describe("Home", () => {
 
     render(<Home />);
 
+    fireEvent.click(
+      screen.getByRole("button", { name: /start suntrail explorer isles/i }),
+    );
     const actionBox = screen.getByLabelText(/next action/i);
     fireEvent.change(actionBox, {
       target: { value: "I ask the lantern for help." },
@@ -74,6 +130,10 @@ describe("Home", () => {
     });
     expect(screen.getByText("I ask the lantern for help.")).toBeInTheDocument();
     expect(actionBox).toHaveValue("");
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      behavior: "smooth",
+      block: "start",
+    });
     expect(fetch).toHaveBeenCalledWith(
       "/api/dm",
       expect.objectContaining({
@@ -82,6 +142,20 @@ describe("Home", () => {
         body: JSON.stringify({ action: "I ask the lantern for help." }),
       }),
     );
+  });
+
+  it("lets kids go back and choose a different scenario", () => {
+    render(<Home />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /start clockwork clue club/i }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /change adventure/i }));
+
+    expect(screen.getByRole("heading", { name: /choose an adventure/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start runeveil sorcery mystery/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start clockwork clue club/i })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/next action/i)).not.toBeInTheDocument();
   });
 
   it("shows a friendly message when the API returns an error", async () => {
@@ -100,6 +174,9 @@ describe("Home", () => {
 
     render(<Home />);
 
+    fireEvent.click(
+      screen.getByRole("button", { name: /start runeveil sorcery mystery/i }),
+    );
     fireEvent.change(screen.getByLabelText(/next action/i), {
       target: { value: "I open the sparkly door." },
     });
