@@ -1,65 +1,101 @@
-import Image from "next/image";
+"use client";
+
+import { FormEvent, useState } from "react";
 
 export default function Home() {
+  const [action, setAction] = useState("");
+  const [response, setResponse] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const trimmedAction = action.trim();
+
+    if (!trimmedAction) {
+      setError("Type an action first, then the adventure can continue!");
+      setResponse("");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError("");
+    setResponse("");
+
+    try {
+      const apiResponse = await fetch("/api/dm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: trimmedAction }),
+      });
+      const data = (await apiResponse.json()) as {
+        response?: string;
+        error?: string;
+      };
+
+      if (!apiResponse.ok || data.error) {
+        setError(data.error ?? "Something went wrong. Please try again.");
+        return;
+      }
+
+      setResponse(data.response ?? "The adventure waits for another try!");
+    } catch {
+      setError(
+        "I could not reach the Dungeon Master. Please try again in a moment.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="min-h-screen bg-amber-50 px-6 py-10 text-slate-900">
+      <section className="mx-auto flex max-w-3xl flex-col gap-8 rounded-3xl border-4 border-amber-200 bg-white p-6 shadow-xl sm:p-10">
+        <div className="text-center">
+          <p className="text-sm font-bold uppercase tracking-[0.3em] text-amber-600">
+            Local AI Adventure
+          </p>
+          <h1 className="mt-3 text-4xl font-black tracking-tight text-emerald-800 sm:text-5xl">
+            TheChos D&amp;D
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-4 text-lg text-slate-600">
+            Tell the Dungeon Master what your hero tries next.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+          <label
+            className="text-lg font-bold text-slate-800"
+            htmlFor="player-action"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Player action
+          </label>
+          <textarea
+            id="player-action"
+            className="min-h-36 rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-lg outline-none transition focus:border-emerald-500 focus:bg-white"
+            value={action}
+            onChange={(event) => setAction(event.target.value)}
+            placeholder="I tiptoe up to the glowing door and listen..."
+          />
+          <button
+            className="rounded-full bg-emerald-700 px-6 py-3 text-lg font-bold text-white shadow-md transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+            disabled={isSubmitting}
+            type="submit"
           >
-            Documentation
-          </a>
+            {isSubmitting ? "Asking the Dungeon Master..." : "Submit"}
+          </button>
+        </form>
+
+        <div className="rounded-2xl border-2 border-emerald-100 bg-emerald-50 p-5">
+          <h2 className="text-xl font-bold text-emerald-900">DM response</h2>
+          <div className="mt-3 whitespace-pre-wrap text-lg leading-8 text-slate-700">
+            {error ||
+              response ||
+              "Your adventure response will appear here after you submit an action."}
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
