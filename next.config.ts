@@ -1,12 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: [
-    "192.168.50.96",
-    "tests-macbook-pro.local",
-    "adventure-table",
-    "adventure-table.local",
-  ],
+  // Optional: add your LAN IP or .local hostname for phone/tablet dev access.
+  allowedDevOrigins: ["localhost", "127.0.0.1"],
 };
 
 export default nextConfig;
