@@ -39,10 +39,10 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 This app expects a local Ollama model to be reachable for the Dungeon Master API. By default the server calls `http://localhost:11434/api/generate`.
 
-If your Ollama instance is on a different host or IP (for example `192.168.50.90`), set the environment variable `OLLAMA_BASE_URL` when running the Next.js server. Example:
+If your Ollama instance is on a different host or IP (for example `192.168.1.10`), set the environment variable `OLLAMA_BASE_URL` when running the Next.js server. Example:
 
 ```bash
-export OLLAMA_BASE_URL="http://192.168.50.90:11434"
+export OLLAMA_BASE_URL="http://192.168.1.10:11434"
 npm run dev
 ```
 
