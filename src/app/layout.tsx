@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "The Adventure Table",
-  description: "A local kid-safe AI Dungeon Master.",
+  description: "A local age-appropriate AI Dungeon Master for teens and above.",
 };
 
 export default function RootLayout({

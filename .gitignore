@@ -20,6 +20,11 @@
 # production
 /build
 
+# local game saves
+/data/characters.json
+/data/campaigns.json
+/data/players.json
+
 # misc
 .DS_Store
 *.pem

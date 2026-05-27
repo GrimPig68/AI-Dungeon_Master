@@ -1,105 +1,79 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createAppFetchMock, mockPlayer } from "@/test/mock-fetch";
 import Home from "./page";
 
 describe("Home", () => {
+  beforeEach(() => {
+    window.localStorage.setItem("family-dnd-dm:activePlayerId", mockPlayer.id);
+    vi.stubGlobal("fetch", createAppFetchMock());
+  });
+
   afterEach(() => {
+    window.localStorage.clear();
     vi.unstubAllGlobals();
   });
 
-  it("starts on a focused adventure chooser landing page", () => {
+  async function renderHome() {
     render(<Home />);
+    await waitFor(() => {
+      expect(screen.queryByText(/loading player profiles/i)).not.toBeInTheDocument();
+    });
+  }
+
+  async function generateDetectiveAdventure() {
+    fireEvent.click(screen.getByRole("button", { name: /choose detective/i }));
+    fireEvent.click(screen.getByRole("button", { name: /generate adventure/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: /adventure log/i })).toBeInTheDocument();
+    });
+  }
+
+  it("starts on a focused genre chooser landing page", async () => {
+    await renderHome();
 
     expect(
-      screen.getByAltText(/young adventurers gathered around a glowing map/i),
+      screen.getByAltText(/adventurers gathered around a luminous strategy table/i),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "The Adventure Table" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /choose an adventure/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /start runeveil sorcery mystery/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /start suntrail explorer isles/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /start moonshiver manor/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /start starlit comet harbor/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /start clockwork clue club/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /start ashgate zombie district/i })).toBeInTheDocument();
-    expect(screen.queryByText(/lanternlight shadow hollow/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/afterglow garden rangers/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/afterglow zombie gardens/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/moonberry lantern/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/blocky crystal caves/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/portal plaza panic/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/dragonfire grand prix/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/wandwood academy/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/glowbelow garden mystery/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/the upside under mystery/i)).not.toBeInTheDocument();
-    expect(screen.queryByText("Safe")).not.toBeInTheDocument();
-    expect(screen.queryByText("Silly")).not.toBeInTheDocument();
-    expect(screen.queryByText("Heroic")).not.toBeInTheDocument();
+    expect(screen.getByText("The Adventure Table")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /choose your adventure/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /choose a genre/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /choose mystery & sorcery/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /choose exploration/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /choose horror & dark fantasy/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /choose sci-fi & space fantasy/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /choose detective/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /choose post-apocalyptic/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/optional twist/i)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /classic adventures/i })).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/next action/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /adventure log/i })).not.toBeInTheDocument();
-    expect(
-      screen.getByAltText(/mystery and sorcery rune archive/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByAltText(/sunny explorer islands adventure/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByAltText(/kid-safe moonshiver manor horror fantasy/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByAltText(/space fantasy comet harbor/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByAltText(/clockwork detective clue club/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByAltText(/dark post-apocalyptic zombie garden district/i),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: /main navigation/i })).toBeInTheDocument();
   });
 
-  it("opens a selected scenario play view and hides the other scenario cards", () => {
-    render(<Home />);
+  it("generates a unique adventure after genre selection", async () => {
+    await renderHome();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /start moonshiver manor/i }),
-    );
+    await generateDetectiveAdventure();
 
-    expect(screen.getByRole("heading", { name: /moonshiver manor/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /change adventure/i })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /start runeveil sorcery mystery/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /start suntrail explorer isles/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /adventure log/i })).toBeInTheDocument();
-    expect(screen.getByText(/spooky, not gory/i)).toBeInTheDocument();
-    expect(screen.getByText(/knock on the moon-shaped door/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/next action/i)).toHaveValue(
-      "Start Moonshiver Manor. My hero lights a brave lantern and steps onto the creaky porch.",
-    );
+    expect(
+      screen.getByText(/lighthouse repeats three slow flashes/i),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { name: /lantern signal case/i }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: /choose detective/i })).not.toBeInTheDocument();
   });
 
-  it("shows distinct intro copy for another selected scenario", () => {
-    render(<Home />);
+  it("activates a genre card with the Enter key", async () => {
+    await renderHome();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /start ashgate zombie district/i }),
-    );
+    const card = screen.getByRole("button", { name: /choose exploration/i });
+    card.focus();
+    fireEvent.keyDown(card, { key: "Enter" });
 
-    expect(screen.getByRole("heading", { name: /ashgate zombie district/i })).toBeInTheDocument();
-    expect(screen.getByText(/shambling zombies tap at the greenhouse gates/i)).toBeInTheDocument();
-    expect(screen.getByText(/decode the warning lights/i)).toBeInTheDocument();
-    expect(screen.queryByText(/spooky, not gory/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /generate adventure/i })).toBeEnabled();
   });
 
-  it("uses strongly card-specific intro details for Runeveil Sorcery Mystery", () => {
-    render(<Home />);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /start runeveil sorcery mystery/i }),
-    );
-
-    expect(screen.getByText(/rune-locked music box/i)).toBeInTheDocument();
-    expect(screen.getByText(/trace the silver rune/i)).toBeInTheDocument();
-  });
-
-  it("lets a kid keep playing from the selected scenario composer", async () => {
+  it("lets a player keep playing from the generated adventure composer", async () => {
     const scrollIntoView = vi.fn();
     Object.defineProperty(window.HTMLElement.prototype, "scrollIntoView", {
       configurable: true,
@@ -107,16 +81,14 @@ describe("Home", () => {
     });
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(
-        Response.json({ response: "The lantern giggles and lights the path." }),
-      ),
+      createAppFetchMock({
+        dmResponse: "The lantern giggles and lights the path.",
+      }),
     );
 
-    render(<Home />);
+    await renderHome();
+    await generateDetectiveAdventure();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /start suntrail explorer isles/i }),
-    );
     const actionBox = screen.getByLabelText(/next action/i);
     fireEvent.change(actionBox, {
       target: { value: "I ask the lantern for help." },
@@ -128,55 +100,48 @@ describe("Home", () => {
         screen.getByText("The lantern giggles and lights the path."),
       ).toBeInTheDocument();
     });
-    expect(screen.getByText("I ask the lantern for help.")).toBeInTheDocument();
+    expect(screen.getByText(/I ask the lantern for help\./i)).toBeInTheDocument();
     expect(actionBox).toHaveValue("");
-    expect(scrollIntoView).toHaveBeenCalledWith({
-      behavior: "smooth",
-      block: "start",
+    await waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledWith({
+        behavior: "smooth",
+        block: "start",
+      });
     });
     expect(fetch).toHaveBeenCalledWith(
       "/api/dm",
       expect.objectContaining({
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "I ask the lantern for help." }),
       }),
     );
   });
 
-  it("lets kids go back and choose a different scenario", () => {
-    render(<Home />);
+  it("lets players go back and choose a different genre", async () => {
+    await renderHome();
+    await generateDetectiveAdventure();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /start clockwork clue club/i }),
-    );
     fireEvent.click(screen.getByRole("button", { name: /change adventure/i }));
 
-    expect(screen.getByRole("heading", { name: /choose an adventure/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /start runeveil sorcery mystery/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /start clockwork clue club/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /choose a genre/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /choose mystery & sorcery/i })).toBeInTheDocument();
     expect(screen.queryByLabelText(/next action/i)).not.toBeInTheDocument();
   });
 
   it("shows a friendly message when the API returns an error", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(
-        Response.json(
-          {
-            error:
-              "I could not reach Ollama. Please make sure Ollama is running, then try again.",
-          },
-          { status: 503 },
-        ),
-      ),
+      createAppFetchMock({
+        dmError: {
+          error:
+            "I could not reach Ollama. Please make sure Ollama is running, then try again.",
+          status: 503,
+        },
+      }),
     );
 
-    render(<Home />);
+    await renderHome();
+    await generateDetectiveAdventure();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /start runeveil sorcery mystery/i }),
-    );
     fireEvent.change(screen.getByLabelText(/next action/i), {
       target: { value: "I open the sparkly door." },
     });
@@ -186,6 +151,230 @@ describe("Home", () => {
       expect(
         screen.getByText(/Please make sure Ollama is running/i),
       ).toBeInTheDocument();
+    });
+  });
+
+  it("opens the character workshop from navigation", async () => {
+    await renderHome();
+
+    fireEvent.click(screen.getByRole("button", { name: /^characters$/i }));
+
+    expect(screen.getByRole("heading", { name: /create a hero/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /roll all stats/i })).toBeInTheDocument();
+    expect(
+      screen.getByText(/save a hero here first, then pick a genre/i),
+    ).toBeInTheDocument();
+  });
+
+  it("auto-links a saved hero when generating a new adventure", async () => {
+    vi.stubGlobal(
+      "fetch",
+      createAppFetchMock({
+        seedCharacters: [
+          {
+            id: "hero_rook",
+            characterName: "Rook",
+            characterClass: "warrior",
+            campaignId: null,
+          },
+        ],
+      }),
+    );
+
+    await renderHome();
+
+    fireEvent.click(screen.getByRole("button", { name: /choose detective/i }));
+    fireEvent.click(screen.getByRole("button", { name: /generate adventure/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: /adventure log/i })).toBeInTheDocument();
+    });
+
+    const heroSelect = screen.getByLabelText(/playing as/i);
+    expect(heroSelect).toHaveValue("hero_rook");
+    expect(
+      screen.queryByRole("button", { name: /create hero for campaign/i }),
+    ).not.toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/campaigns",
+      expect.objectContaining({
+        method: "POST",
+        body: expect.stringContaining("hero_rook"),
+      }),
+    );
+  });
+
+  it("blocks generating a new adventure when the player has no saved heroes", async () => {
+    vi.stubGlobal(
+      "fetch",
+      createAppFetchMock({
+        seedCharacters: [],
+      }),
+    );
+
+    await renderHome();
+
+    fireEvent.click(screen.getByRole("button", { name: /choose detective/i }));
+
+    expect(
+      screen.getByText(/create a hero before starting a new adventure/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /go to characters/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /generate adventure/i })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /generate adventure/i }));
+
+    expect(fetch).not.toHaveBeenCalledWith(
+      "/api/story/generate",
+      expect.anything(),
+    );
+    expect(screen.queryByRole("heading", { name: /adventure log/i })).not.toBeInTheDocument();
+  });
+
+  it("prompts the player to roll before sending a combat action", async () => {
+    vi.stubGlobal(
+      "fetch",
+      createAppFetchMock({
+        dmResponse: "The guard stumbles back.",
+      }),
+    );
+
+    await renderHome();
+    await generateDetectiveAdventure();
+
+    fireEvent.change(screen.getByLabelText(/next action/i), {
+      target: { value: "I attack the guard blocking the path." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /submit/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/action roll needed/i)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/target difficulty \(dc\) 12/i)).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalledWith("/api/dm", expect.anything());
+
+    fireEvent.click(screen.getByRole("button", { name: /roll for action/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/table roll:/i)).toBeInTheDocument();
+    });
+    expect(screen.queryByRole("button", { name: /send to dm/i })).not.toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/dm",
+      expect.objectContaining({
+        method: "POST",
+      }),
+    );
+  });
+
+  it("shows end game modal when campaign completes", async () => {
+    vi.stubGlobal(
+      "fetch",
+      createAppFetchMock({
+        seedCharacters: [
+          {
+            id: "hero_mira",
+            characterName: "Mira",
+            characterClass: "warrior",
+          },
+        ],
+        dmGameEffects: {
+          narration: "The final seal breaks and the archive falls silent in victory.",
+          campaignComplete: true,
+          completionReason: "The rune mystery is solved.",
+          milestoneReached: "seal-archive-gates",
+          objectiveProgress: 100,
+        },
+      }),
+    );
+
+    await renderHome();
+    await generateDetectiveAdventure();
+
+    const heroSelect = screen.getByLabelText(/playing as/i);
+    fireEvent.change(heroSelect!, {
+      target: { value: "hero_mira" },
+    });
+
+    await waitFor(() => {
+      expect(heroSelect).toHaveValue("hero_mira");
+    });
+
+    fireEvent.change(screen.getByLabelText(/next action/i), {
+      target: { value: "I seal the final rune gate." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /submit/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("The final seal breaks and the archive falls silent in victory."),
+      ).toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/adventure complete/i)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/the rune mystery is solved/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/next action/i)).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /start new campaign/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: /choose a genre/i })).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/adventure complete/i)).not.toBeInTheDocument();
+  });
+
+  it("scrolls to the latest log entry when resuming a saved campaign", async () => {
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(window.HTMLElement.prototype, "scrollIntoView", {
+      configurable: true,
+      value: scrollIntoView,
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      createAppFetchMock({
+        campaigns: [
+          {
+            id: "camp_resume",
+            playerId: mockPlayer.id,
+            name: "Moonshiver run",
+            scenarioName: "Moonshiver Manor",
+            scenarioStarter:
+              "Start Moonshiver Manor. My hero raises the lantern and crosses the rain-dark porch.",
+            characterIds: [],
+            messages: [
+              { speaker: "dm", text: "Opening scene." },
+              { speaker: "player", text: "I listen at the door." },
+              { speaker: "dm", text: "Something knocks back from inside." },
+            ],
+            sceneSummary: "I listen at the door.",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        ],
+      }),
+    );
+
+    await renderHome();
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /moonshiver run/i })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /moonshiver run/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Something knocks back from inside."),
+      ).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledWith({
+        behavior: "smooth",
+        block: "start",
+      });
     });
   });
 });
