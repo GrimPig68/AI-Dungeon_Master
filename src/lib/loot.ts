@@ -5,7 +5,23 @@ import type { EquipmentItem, MonsterThreat } from "./types";
 import type { RandomSource } from "./dice";
 import { rollDie } from "./dice";
 
-export type EncounterType = "combat" | "merchant" | "treasure" | "rest";
+export type EncounterType =
+  | "combat"
+  | "merchant"
+  | "blacksmith"
+  | "treasure"
+  | "rest";
+
+/** Chance a travel/explore action triggers any random encounter (0–1). */
+export const RANDOM_ENCOUNTER_CHANCE = 0.4;
+
+/** d20 thresholds for encounter type when one triggers (must be ascending). */
+export const ENCOUNTER_ROLL = {
+  combatMax: 11,
+  merchantMax: 14,
+  blacksmithMax: 17,
+  treasureMax: 19,
+} as const;
 
 export type RandomEncounter = {
   type: EncounterType;
@@ -18,7 +34,7 @@ export type RandomEncounter = {
 };
 
 const TRAVEL_PATTERN =
-  /\b(travel|journey|explore|venture|trek|hike|march|wander|roam|cross|path|road|trail|forest|ruin|district|harbor|isle|bridge|passage|search the|scout|investigate area|look around|continue|advance|head toward|move toward|enter)\b/i;
+  /\b(travel|journey|explore|venture|trek|hike|march|wander|roam|cross|path|road|trail|forest|ruin|district|harbor|isle|bridge|passage|search the|search for|look for|scout|investigate area|look around|continue|advance|head toward|move toward|enter|go|walk|leave|run|sneak|descend|ascend|follow)\b/i;
 
 export function isTravelOrExploreAction(action: string): boolean {
   return TRAVEL_PATTERN.test(action);
@@ -27,7 +43,7 @@ export function isTravelOrExploreAction(action: string): boolean {
 export function shouldTriggerRandomEncounter(
   action: string,
   random: RandomSource = Math.random,
-  chance = 0.22,
+  chance = RANDOM_ENCOUNTER_CHANCE,
 ): boolean {
   if (!isTravelOrExploreAction(action)) {
     return false;
@@ -96,7 +112,7 @@ export function rollRandomEncounter(
 ): RandomEncounter {
   const roll = rollDie(20, random);
 
-  if (roll <= 10) {
+  if (roll <= ENCOUNTER_ROLL.combatMax) {
     const enemy = GENERIC_ENEMIES[Math.floor(random() * GENERIC_ENEMIES.length)]!;
     return {
       type: "combat",
@@ -108,7 +124,23 @@ export function rollRandomEncounter(
     };
   }
 
-  if (roll <= 14) {
+  if (roll <= ENCOUNTER_ROLL.merchantMax) {
+    return {
+      type: "merchant",
+      title: "Traveling trader",
+      description: "A wandering trader waves you over to browse worn but useful gear.",
+    };
+  }
+
+  if (roll <= ENCOUNTER_ROLL.blacksmithMax) {
+    return {
+      type: "blacksmith",
+      title: "Roadside forge",
+      description: "A traveling smith has set up a small forge beside the path.",
+    };
+  }
+
+  if (roll <= ENCOUNTER_ROLL.treasureMax) {
     const treasure = TREASURE_FINDS[Math.floor(random() * TREASURE_FINDS.length)]!;
     const drop = rollTreasureDrop(partyLevel, random);
     return {
@@ -117,14 +149,6 @@ export function rollRandomEncounter(
       description: `You discover ${treasure.toLowerCase()} tucked away nearby.`,
       goldReward: drop.gold,
       equipmentDrop: drop.equipment,
-    };
-  }
-
-  if (roll <= 17) {
-    return {
-      type: "merchant",
-      title: "Traveling trader",
-      description: "A wandering trader waves you over to browse worn but useful gear.",
     };
   }
 
@@ -254,6 +278,8 @@ export function formatEncounterHint(encounter: RandomEncounter): string {
       return `[Random encounter: ${encounter.title} — possible loot.]`;
     case "merchant":
       return "[Random encounter: a traveling merchant is nearby.]";
+    case "blacksmith":
+      return "[Random encounter: a traveling blacksmith can enhance gear.]";
     case "rest":
       return "[Random encounter: a brief safe rest spot.]";
   }

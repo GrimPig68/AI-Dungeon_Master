@@ -126,7 +126,7 @@ describe("economy integration dry run", () => {
     expect(afterDefeat.character.gold).toBe(50 + expectedDefeatGold);
     expect(afterDefeat.summary.goldEarned).toBe(expectedDefeatGold);
 
-    const treasureEncounter = rollRandomEncounter(hero.level, () => 0.55);
+    const treasureEncounter = rollRandomEncounter(hero.level, () => 0.875);
     expect(treasureEncounter.type).toBe("treasure");
     const treasureBonus = applyEncounterBonus(
       afterDefeat.character,
@@ -338,7 +338,7 @@ describe("economy integration dry run", () => {
   });
 
   it("rolls merchant random encounters and hints the player to open the shop", () => {
-    const encounter = rollRandomEncounter(2, () => 0.75);
+    const encounter = rollRandomEncounter(2, () => 0.6);
     expect(encounter.type).toBe("merchant");
     expect(formatEncounterHint(encounter)).toContain("merchant");
 

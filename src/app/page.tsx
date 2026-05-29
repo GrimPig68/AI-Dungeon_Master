@@ -946,6 +946,13 @@ export default function Home() {
             .join(" · "),
         );
       }
+      if (encounter.type === "blacksmith") {
+        setTurnNotice((current) =>
+          [current, "A blacksmith can enhance your gear."]
+            .filter(Boolean)
+            .join(" · "),
+        );
+      }
       await syncCharacterState(workingCharacter);
       if (bonus.campaign.activeMonsters !== workingCampaign.activeMonsters) {
         await persistCampaign(messages, {

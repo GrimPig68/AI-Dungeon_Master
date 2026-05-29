@@ -459,6 +459,10 @@ export function applyEncounterBonus(
     notices.push("A merchant is nearby — open the shop when ready.");
   }
 
+  if (encounter.type === "blacksmith") {
+    notices.push("A blacksmith can enhance your gear.");
+  }
+
   if (encounter.type === "rest") {
     notices.push("A safe rest spot — resting may restore HP.");
   }

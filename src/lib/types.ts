@@ -32,7 +32,12 @@ export type EquipmentItem = {
 
 export type CharacterEquipment = Partial<Record<EquipmentSlot, EquipmentItem>>;
 
-export type EncounterType = "combat" | "merchant" | "treasure" | "rest";
+export type EncounterType =
+  | "combat"
+  | "merchant"
+  | "blacksmith"
+  | "treasure"
+  | "rest";
 
 export type CampaignStatus = "active" | "completed" | "failed";
 

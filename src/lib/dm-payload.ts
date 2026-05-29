@@ -234,6 +234,7 @@ function asEncounterType(value: unknown): EncounterType | null {
   if (
     value === "combat" ||
     value === "merchant" ||
+    value === "blacksmith" ||
     value === "treasure" ||
     value === "rest"
   ) {
@@ -266,7 +267,10 @@ function normalizePayload(raw: Record<string, unknown>, fallbackNarration: strin
       raw.merchantPresent === true ||
       encounterType === "merchant" ||
       raw.merchant === true,
-    blacksmithPresent: raw.blacksmithPresent === true || raw.blacksmith === true,
+    blacksmithPresent:
+      raw.blacksmithPresent === true ||
+      raw.blacksmith === true ||
+      encounterType === "blacksmith",
     campaignComplete: raw.campaignComplete === true || raw.gameComplete === true,
     completionReason:
       typeof raw.completionReason === "string"
@@ -445,7 +449,7 @@ Gameplay rules:
 - When new enemies appear, add them to "newEnemies" with threat: minion | standard | elite | boss.
 - Grant equipment loot sparingly via "equipmentGranted" with slot (weapon, armor, boots, accessory, offhand), optional statBonuses, and rarity (common, uncommon, rare, legendary).
 - When a shopkeeper or blacksmith is present, set "merchantPresent" or "blacksmithPresent" to true, or set "encounterType" to merchant.
-- For travel surprises, you may set "encounterType" to combat | merchant | treasure | rest.
+- For travel surprises, you may set "encounterType" to combat | merchant | blacksmith | treasure | rest.
 - When a story milestone is achieved in fiction, set "milestoneReached" to its exact id (or "milestonesReached" for several).
 - Optionally update "objectiveProgress" (0-100) as the hero advances toward the scenario objective.
 - Grant consumables via "itemsGranted". Use generic homebrew names only.
