@@ -16,6 +16,7 @@ import { parseDmResponse, type DmGamePayload } from "./dm-payload";
 import { getEffectiveStats, itemStatBonuses } from "./equipment";
 import { applyEncounterBonus, applyTurnEffects } from "./game-effects";
 import {
+  ENCOUNTER_ROLL,
   formatEncounterHint,
   getShopInventory,
   rollRandomEncounter,
@@ -24,6 +25,10 @@ import {
 import { createPlayer } from "./players-store";
 import { rollStatBlock } from "./stats";
 import type { Campaign, Character } from "./types";
+
+function d20Roll(value: number): () => number {
+  return () => (value - 1) / 20;
+}
 
 function makeCampaign(overrides: Partial<Campaign> = {}): Campaign {
   return {
@@ -126,7 +131,10 @@ describe("economy integration dry run", () => {
     expect(afterDefeat.character.gold).toBe(50 + expectedDefeatGold);
     expect(afterDefeat.summary.goldEarned).toBe(expectedDefeatGold);
 
-    const treasureEncounter = rollRandomEncounter(hero.level, () => 0.875);
+    const treasureEncounter = rollRandomEncounter(
+      hero.level,
+      d20Roll(ENCOUNTER_ROLL.treasureMax),
+    );
     expect(treasureEncounter.type).toBe("treasure");
     const treasureBonus = applyEncounterBonus(
       afterDefeat.character,
@@ -338,7 +346,7 @@ describe("economy integration dry run", () => {
   });
 
   it("rolls merchant random encounters and hints the player to open the shop", () => {
-    const encounter = rollRandomEncounter(2, () => 0.6);
+    const encounter = rollRandomEncounter(2, d20Roll(ENCOUNTER_ROLL.merchantMax));
     expect(encounter.type).toBe("merchant");
     expect(formatEncounterHint(encounter)).toContain("merchant");
 

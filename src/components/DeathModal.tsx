@@ -26,8 +26,8 @@ export function DeathModal({
         </p>
         <h2 className="mt-2 text-3xl font-black text-indigo-950">{heroName} has fallen</h2>
         <p className="mt-3 text-base font-semibold leading-7 text-slate-600">
-          Hit points reached zero. The parent referee can rewind to the last saved point or
-          begin again with a new adventurer.
+          Hit points reached zero. Choose how to continue: rewind to your last saved point, or
+          start fresh with a new adventurer.
         </p>
         <p className="mt-3 text-sm font-semibold text-slate-500">
           {checkpointSummary(checkpoint)}

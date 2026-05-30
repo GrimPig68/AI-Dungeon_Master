@@ -28,19 +28,22 @@ describe("loot", () => {
     );
   });
 
-  it("can force random encounters for travel actions", () => {
+  it("rolls random encounters for any action, not only travel", () => {
     expect(
       shouldTriggerRandomEncounter("I travel north", () => 0.01, 0.5),
     ).toBe(true);
     expect(
       shouldTriggerRandomEncounter("I greet the innkeeper", () => 0.01, 0.5),
+    ).toBe(true);
+    expect(
+      shouldTriggerRandomEncounter("I attack the guard", () => 0.6, 0.5),
     ).toBe(false);
   });
 
-  it("uses the raised default travel encounter chance", () => {
-    expect(RANDOM_ENCOUNTER_CHANCE).toBe(0.4);
-    expect(shouldTriggerRandomEncounter("I travel north", () => 0.39)).toBe(true);
-    expect(shouldTriggerRandomEncounter("I travel north", () => 0.41)).toBe(false);
+  it("uses the raised default encounter chance on every turn", () => {
+    expect(RANDOM_ENCOUNTER_CHANCE).toBe(0.65);
+    expect(shouldTriggerRandomEncounter("I talk to the guard", () => 0.64)).toBe(true);
+    expect(shouldTriggerRandomEncounter("I talk to the guard", () => 0.66)).toBe(false);
   });
 
   it("weights combat above shop and blacksmith on the encounter table", () => {
@@ -56,7 +59,7 @@ describe("loot", () => {
     expect(combatShare).toBeGreaterThan(merchantShare + blacksmithShare);
   });
 
-  it("keeps effective monster rate above shop and blacksmith on travel actions", () => {
+  it("keeps effective monster rate above shop and blacksmith on any action", () => {
     const combatRate = RANDOM_ENCOUNTER_CHANCE * (ENCOUNTER_ROLL.combatMax / 20);
     const merchantRate =
       RANDOM_ENCOUNTER_CHANCE *

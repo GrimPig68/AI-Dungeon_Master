@@ -16,6 +16,10 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### Play on phones or tablets (same Wi-Fi)
+
+`npm run dev` listens on all interfaces (`0.0.0.0`). On another device, open `http://<your-mac-lan-ip>:3000` (for example `http://192.168.50.96:3000`). If your Mac’s IP changes, add it to `allowedDevOrigins` in `next.config.ts` (private subnets are already covered). Restart the dev server after editing that file. If the page never loads, allow incoming connections for Node in **System Settings → Network → Firewall**.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

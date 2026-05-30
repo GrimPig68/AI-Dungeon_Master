@@ -12,14 +12,14 @@ export type EncounterType =
   | "treasure"
   | "rest";
 
-/** Chance a travel/explore action triggers any random encounter (0–1). */
-export const RANDOM_ENCOUNTER_CHANCE = 0.4;
+/** Chance any player action triggers a random encounter (0–1). */
+export const RANDOM_ENCOUNTER_CHANCE = 0.65;
 
 /** d20 thresholds for encounter type when one triggers (must be ascending). */
 export const ENCOUNTER_ROLL = {
-  combatMax: 11,
-  merchantMax: 14,
-  blacksmithMax: 17,
+  combatMax: 14,
+  merchantMax: 16,
+  blacksmithMax: 18,
   treasureMax: 19,
 } as const;
 
@@ -41,14 +41,10 @@ export function isTravelOrExploreAction(action: string): boolean {
 }
 
 export function shouldTriggerRandomEncounter(
-  action: string,
+  _action: string,
   random: RandomSource = Math.random,
   chance = RANDOM_ENCOUNTER_CHANCE,
 ): boolean {
-  if (!isTravelOrExploreAction(action)) {
-    return false;
-  }
-
   return random() < chance;
 }
 

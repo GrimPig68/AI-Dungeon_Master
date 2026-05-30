@@ -125,6 +125,10 @@ export default function Home() {
     setIsLoadingPlayers(true);
     try {
       const response = await fetch("/api/players");
+      if (!response.ok) {
+        setPlayers([]);
+        return;
+      }
       const data = (await response.json()) as { players?: Player[] };
       const nextPlayers = data.players ?? [];
       setPlayers(nextPlayers);
